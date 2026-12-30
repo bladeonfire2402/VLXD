@@ -65,7 +65,7 @@ export const DesktopHeader = () => {
               <Image
                 src={DesktopHeaderData.LOGO_SRC}
                 alt={DesktopHeaderData.LOGO_ALT}
-                width={240}
+                width={80}
                 height={80}
                 priority
               />

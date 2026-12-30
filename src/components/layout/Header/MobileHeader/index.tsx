@@ -72,7 +72,7 @@ export const MobileHeader = () => {
               <Image
                 src={MobileHeaderData.LOGO_SRC}
                 alt={MobileHeaderData.LOGO_ALT}
-                width={150}
+                width={50}
                 height={50}
                 priority
               />
