@@ -36,9 +36,9 @@ export function Footer() {
           <Image
             src={AssetManagers.branding.logo}
             alt={FooterData.LOGO_ALT}
-            width={200}
-            height={60}
-            style={{ maxWidth: '250px', height: 'auto', marginBottom: '16px', display: 'block' }}
+            width={110}
+            height={110}
+            style={{ width: '110px', height: '110px', objectFit: 'contain', marginBottom: '16px', display: 'block' }}
           />
           <p style={{ fontSize: '13px', textAlign: 'justify' }}>{FooterData.DESCRIPTION}</p>
         </div>
