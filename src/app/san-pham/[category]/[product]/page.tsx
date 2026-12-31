@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
-import { CATEGORY_MAP } from '@/constants/data';
-import { findProductBySlug, getRelatedProducts } from '@/utils/productUtils';
-import ProductDetailPage from '@/screens/ProductDetail';
 import { notFound } from 'next/navigation';
+import ProductDetailPage from '@/screens/ProductDetail';
+import { getCategoryForPage, getProductDetailForPage } from '@/server/pageData';
+
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ category: string; product: string }>;
@@ -11,13 +12,11 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, product: productSlug } = await params;
 
-  if (!CATEGORY_MAP[category as keyof typeof CATEGORY_MAP]) {
-    return {
-      title: 'Sản phẩm không tồn tại - Anh Tuấn',
-    };
+  if (!(await getCategoryForPage(category))) {
+    return { title: 'Sản phẩm không tồn tại - Anh Tuấn' };
   }
 
-  const product = findProductBySlug(productSlug);
+  const product = (await getProductDetailForPage(productSlug))?.product;
 
   if (!product || product.categorySlug !== category) {
     return {
@@ -32,12 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${product.name} - Công ty TNHH Anh Tuấn`,
       description: product.details,
-      images: [
-        {
-          url: product.thumbnail,
-          alt: product.name,
-        },
-      ],
+      images: [{ url: product.thumbnail, alt: product.name }],
     },
   };
 }
@@ -45,19 +39,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductPage({ params }: PageProps) {
   const { category, product: productSlug } = await params;
 
-  // Validate category exists
-  if (!CATEGORY_MAP[category as keyof typeof CATEGORY_MAP]) {
+  if (!(await getCategoryForPage(category))) {
     notFound();
   }
 
-  const product = findProductBySlug(productSlug);
+  const result = await getProductDetailForPage(productSlug);
 
-  // Validate product exists and belongs to this category
-  if (!product || product.categorySlug !== category) {
+  if (!result || result.product.categorySlug !== category) {
     notFound();
   }
 
-  const relatedProducts = getRelatedProducts(product);
-
-  return <ProductDetailPage product={product} relatedProducts={relatedProducts} />;
+  return (
+    <ProductDetailPage product={result.product} relatedProducts={result.relatedProducts} />
+  );
 }

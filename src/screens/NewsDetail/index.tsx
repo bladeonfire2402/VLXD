@@ -2,9 +2,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import NewsContentRenderer from '@/components/shared/ui/NewsContentRenderer';
 import NewsCard from '@/components/shared/ui/NewsCard';
-import { mockNews } from '@/data/mockNews';
+import { NewsArticle } from '@/interface/news/news';
+import { fetchNewsBySlug } from '@/services/api';
 
 import {
   DetailContainer,
@@ -28,6 +30,8 @@ import {
 
 interface NewsDetailScreenProps {
   slug: string;
+  initialArticle?: NewsArticle;
+  initialRelatedArticles?: NewsArticle[];
 }
 
 const formatDateFull = (dateString: string) => {
@@ -47,11 +51,25 @@ const formatDateToYear = (dateString: string) => {
   return date.getFullYear().toString();
 };
 
-const NewsDetailScreen: React.FC<NewsDetailScreenProps> = ({ slug }) => {
+const NewsDetailScreen: React.FC<NewsDetailScreenProps> = ({
+  slug,
+  initialArticle,
+  initialRelatedArticles,
+}) => {
   const router = useRouter();
 
-  // Find article by slug (mock API call)
-  const article = mockNews.find((n) => n.slug === slug);
+  const { data } = useQuery({
+    queryKey: ['news', 'detail', slug],
+    queryFn: () => fetchNewsBySlug(slug),
+    initialData: initialArticle
+      ? {
+          article: initialArticle,
+          relatedArticles: initialRelatedArticles || [],
+        }
+      : undefined,
+  });
+
+  const article = data?.article;
 
   if (!article) {
     return (
@@ -65,8 +83,7 @@ const NewsDetailScreen: React.FC<NewsDetailScreenProps> = ({ slug }) => {
     );
   }
 
-  // Mock related articles (excluding current one)
-  const relatedArticles = mockNews.filter(n => n.id !== article.id).slice(0, 2);
+  const relatedArticles = data?.relatedArticles || [];
 
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();

@@ -1,21 +1,19 @@
 import { Metadata } from 'next';
 import NewsDetailScreen from '@/screens/NewsDetail';
-import { mockNews } from '@/data/mockNews';
+import { getNewsDetailForPage } from '@/server/pageData';
+
+export const revalidate = 60;
 
 interface NewsDetailPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: NewsDetailPageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const article = mockNews.find(n => n.slug === resolvedParams.slug);
-  
+  const { slug } = await params;
+  const article = (await getNewsDetailForPage(slug))?.article;
+
   if (!article) {
-    return {
-      title: 'Không tìm thấy bài viết',
-    };
+    return { title: 'Không tìm thấy bài viết' };
   }
 
   return {
@@ -25,6 +23,14 @@ export async function generateMetadata({ params }: NewsDetailPageProps): Promise
 }
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
-  const resolvedParams = await params;
-  return <NewsDetailScreen slug={resolvedParams.slug} />;
+  const { slug } = await params;
+  const result = await getNewsDetailForPage(slug);
+
+  return (
+    <NewsDetailScreen
+      slug={slug}
+      initialArticle={result?.article}
+      initialRelatedArticles={result?.relatedArticles}
+    />
+  );
 }

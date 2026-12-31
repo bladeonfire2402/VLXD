@@ -31,7 +31,7 @@ export const GalleryMain = styled.div`
 `;
 
 export const GalleryMainImage = styled(Image)`
-  object-fit: cover;
+  object-fit: contain;
 `;
 
 export const GalleryThumbnails = styled.div`

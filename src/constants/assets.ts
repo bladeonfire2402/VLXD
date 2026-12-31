@@ -1,11 +1,22 @@
 export const AssetManagers = {
     banners: [
-        '/images/hero4.jpg',
-        '/images/hero5.jpg',
-        '/images/hero1.jpg',
-        '/images/hero2.jpg',
-        '/images/hero3.jpg',
+        '/images/projects/tram-tron-be-tong.jpg',
+        '/images/projects/xe-bon-beton-anh-tuan.jpg',
+        '/images/projects/bai-da-xay-dung.jpg',
+        '/images/projects/toan-canh-tram-tron.jpg',
+        '/images/projects/xe-bon-anh-tuan-tien-phong.jpg',
     ],
+    projects: {
+        tramTronBeTong: '/images/projects/tram-tron-be-tong.jpg',
+        xeBonBetonAnhTuan: '/images/projects/xe-bon-beton-anh-tuan.jpg',
+        baiDaXayDung: '/images/projects/bai-da-xay-dung.jpg',
+        doiXeBetonAnhTuan: '/images/projects/doi-xe-beton-anh-tuan.jpg',
+        xeBonAnhTuanTienPhong: '/images/projects/xe-bon-anh-tuan-tien-phong.jpg',
+        tramNghienBangTai: '/images/projects/tram-nghien-bang-tai.jpg',
+        toanCanhTramTron: '/images/projects/toan-canh-tram-tron.jpg',
+        baiVatLieuHoaLoi: '/images/projects/bai-vat-lieu-hoa-loi.jpg',
+        khuSiloNhaXuong: '/images/projects/khu-silo-nha-xuong.jpg',
+    },
     branding: {
         logo: '/images/branding/logo.png',
         logoWithSlogan: '/images/branding/logo-with-slogan.png',

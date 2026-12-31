@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { User, Phone, Mail, PenLine, MessageCircle } from 'lucide-react';
 import { Product } from '@/interface/product/product';
+import { submitProductOrder } from '@/services/api';
 import SectionTitle from '@/components/shared/ui/SectionTitle';
 import ProductCard from '@/components/shared/ui/ProductCard';
 import {
@@ -91,15 +92,49 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, relatedP
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<'info' | 'order'>('info');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderForm, setOrderForm] = useState({
+    customerName: '',
+    customerPhone: '',
+    customerEmail: '',
+    message: '',
+  });
 
   const allImages = product.images.length > 0 ? product.images : [product.thumbnail];
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
+    if (
+      !orderForm.customerName.trim() ||
+      !orderForm.customerPhone.trim() ||
+      !orderForm.message.trim()
+    ) {
+      toast.error('Vui lòng nhập đầy đủ Họ tên, Điện thoại và Lời nhắn.');
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      toast.success(ProductDetailData.SUCCESS_MSG);
+    try {
+      const res = await submitProductOrder({
+        productId: String(product.id),
+        productSlug: product.slug,
+        productName: product.name,
+        ...orderForm,
+      });
+      toast.success(res.message || ProductDetailData.SUCCESS_MSG);
+      setOrderForm({
+        customerName: '',
+        customerPhone: '',
+        customerEmail: '',
+        message: '',
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Không thể gửi đơn đặt hàng. Vui lòng thử lại sau.'
+      );
+    } finally {
       setIsSubmitting(false);
-    }, 800);
+    }
   };
 
   return (
@@ -207,21 +242,40 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, relatedP
                 <OrderFormTitle>{ProductDetailData.ORDER_FORM.TITLE}</OrderFormTitle>
                 <OrderInputGroup>
                   <OrderInputIcon><User size={16} /></OrderInputIcon>
-                  <OrderInput type="text" placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.NAME} />
+                  <OrderInput
+                    type="text"
+                    placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.NAME}
+                    value={orderForm.customerName}
+                    onChange={(e) => setOrderForm({ ...orderForm, customerName: e.target.value })}
+                  />
                 </OrderInputGroup>
                 <OrderFormRow>
                   <OrderInputGroup>
                     <OrderInputIcon><Phone size={16} /></OrderInputIcon>
-                    <OrderInput type="text" placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.PHONE} />
+                    <OrderInput
+                      type="text"
+                      placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.PHONE}
+                      value={orderForm.customerPhone}
+                      onChange={(e) => setOrderForm({ ...orderForm, customerPhone: e.target.value })}
+                    />
                   </OrderInputGroup>
                   <OrderInputGroup>
                     <OrderInputIcon><Mail size={16} /></OrderInputIcon>
-                    <OrderInput type="email" placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.EMAIL} />
+                    <OrderInput
+                      type="email"
+                      placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.EMAIL}
+                      value={orderForm.customerEmail}
+                      onChange={(e) => setOrderForm({ ...orderForm, customerEmail: e.target.value })}
+                    />
                   </OrderInputGroup>
                 </OrderFormRow>
                 <OrderInputGroup>
                   <OrderInputIconTop><PenLine size={16} /></OrderInputIconTop>
-                  <OrderTextarea placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.MESSAGE} />
+                  <OrderTextarea
+                    placeholder={ProductDetailData.ORDER_FORM.PLACEHOLDERS.MESSAGE}
+                    value={orderForm.message}
+                    onChange={(e) => setOrderForm({ ...orderForm, message: e.target.value })}
+                  />
                 </OrderInputGroup>
                 <OrderSubmitButton
                   type="button"

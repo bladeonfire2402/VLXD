@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { AssetManagers } from '@/constants/assets';
+import { useQuery } from '@tanstack/react-query';
 import { CATEGORY_MAP, MOCK_FEATURED_PRODUCTS } from '@/constants/data';
 import { RouteManager } from '@/constants/route';
 import { mockNews } from '@/data/mockNews';
+import { fetchCategories, fetchNews, fetchProducts } from '@/services/api';
 import {
   SidebarWrapper,
   SidebarSection,
@@ -40,14 +41,6 @@ const ProductSidebarData = {
   PRICE_CONTACT: 'Liên hệ',
 };
 
-const mappedArticles = mockNews.slice(0, 6).map((news) => ({
-  id: news.id,
-  title: news.title,
-  image: news.thumbnailUrl,
-  url: `/tin-tuc/${news.slug}`,
-}));
-
-// Helper component for section title
 const SidebarSectionTitle = ({ title }: { title: string }) => (
   <SidebarTitleWrapper>
     <SidebarTitleText>{title}</SidebarTitleText>
@@ -58,21 +51,42 @@ const SidebarSectionTitle = ({ title }: { title: string }) => (
   </SidebarTitleWrapper>
 );
 
-// Build categories from CATEGORY_MAP
-const getCategoryItems = () => {
-  return [
-    { label: ProductSidebarData.ALL_PRODUCTS_LABEL, url: RouteManager.PRODUCTS },
-    ...Object.entries(CATEGORY_MAP).map(([slug, name]) => ({
-      label: name,
-      url: RouteManager.productCategory(slug),
-    })),
-  ];
-};
+const fallbackCategories = Object.entries(CATEGORY_MAP).map(([slug, name]) => ({
+  id: slug,
+  slug,
+  name,
+  description: '',
+}));
 
 const ProductSidebar = () => {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<'latest' | 'popular'>('latest');
-  const categories = getCategoryItems();
+
+  const { data: apiCategories = fallbackCategories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: fetchCategories,
+    initialData: fallbackCategories,
+  });
+
+  const { data: articles = mockNews.slice(0, 6) } = useQuery({
+    queryKey: ['news', 'sidebar', activeTab],
+    queryFn: () => fetchNews({ sort: activeTab, limit: 6 }),
+    initialData: mockNews.slice(0, 6),
+  });
+
+  const { data: featuredProducts = MOCK_FEATURED_PRODUCTS.slice(0, 4) } = useQuery({
+    queryKey: ['products', 'featured', 4],
+    queryFn: () => fetchProducts({ featured: true, limit: 4 }),
+    initialData: MOCK_FEATURED_PRODUCTS.slice(0, 4),
+  });
+
+  const categories = [
+    { label: ProductSidebarData.ALL_PRODUCTS_LABEL, url: RouteManager.PRODUCTS },
+    ...apiCategories.map((cat) => ({
+      label: cat.name,
+      url: RouteManager.productCategory(cat.slug),
+    })),
+  ];
 
   return (
     <SidebarWrapper>
@@ -100,9 +114,9 @@ const ProductSidebar = () => {
           </Tab>
         </TabContainer>
         <ArticleList>
-          {mappedArticles.map((article) => (
-            <ArticleItem key={article.id} href={article.url}>
-              <ArticleThumbnail src={article.image} alt={article.title} width={60} height={45} />
+          {articles.map((article) => (
+            <ArticleItem key={article.id} href={`/tin-tuc/${article.slug}`}>
+              <ArticleThumbnail src={article.thumbnailUrl} alt={article.title} width={60} height={45} />
               <ArticleTitle>{article.title}</ArticleTitle>
             </ArticleItem>
           ))}
@@ -112,7 +126,7 @@ const ProductSidebar = () => {
       {/* Block 3: Featured Products */}
       <SidebarSection>
         <SidebarSectionTitle title={ProductSidebarData.TITLE_FEATURED} />
-        {MOCK_FEATURED_PRODUCTS.slice(0, 4).map((product) => (
+        {featuredProducts.slice(0, 4).map((product) => (
           <FeaturedProductItem key={product.id} href={RouteManager.productDetail(product.categorySlug, product.slug)}>
             <FeaturedProductImage src={product.thumbnail} alt={product.name} width={60} height={60} />
             <FeaturedProductInfo>

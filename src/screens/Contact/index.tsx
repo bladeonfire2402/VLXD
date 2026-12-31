@@ -27,6 +27,7 @@ import {
   MapContainer
 } from './styles';
 import { MessageRequesDto } from '@/interface/message/interface';
+import { submitContactMessage } from '@/services/api';
 
 const ContactData = {
   COMPANY_NAME: 'CÔNG TY TNHH MTV VẬT LIỆU XÂY DỰNG Anh Tuấn',
@@ -65,15 +66,34 @@ const ContactPage = () => {
     address: '',
   })
 
-  const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      toast.success(ContactData.SUCCESS_MSG);
+    if (!formState.name.trim() || !formState.phone.trim() || !formState.message?.trim()) {
+      toast.error('Vui lòng nhập đầy đủ Họ tên, Điện thoại và Lời nhắn.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await submitContactMessage(formState);
+      toast.success(res.message || ContactData.SUCCESS_MSG);
+      setFormState({
+        name: '',
+        email: '',
+        phone: '',
+        message: '',
+        address: '',
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Không thể gửi tin nhắn. Vui lòng thử lại sau.'
+      );
+    } finally {
       setIsSubmitting(false);
-    }, 800);
+    }
   };
 
   return (

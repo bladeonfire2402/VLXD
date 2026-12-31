@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
-import { CATEGORY_MAP, CATEGORY_DESCRIPTIONS } from '@/constants/data';
-import { getProductsByCategorySlug } from '@/utils/productUtils';
-import ProductCategoryPage from '@/screens/ProductCategory';
 import { notFound } from 'next/navigation';
+import ProductCategoryPage from '@/screens/ProductCategory';
+import { getCategoryForPage, getProductsForPage } from '@/server/pageData';
+
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -10,22 +11,24 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const categoryName = CATEGORY_MAP[category as keyof typeof CATEGORY_MAP];
+  const categoryInfo = await getCategoryForPage(category);
 
-  if (!categoryName) {
+  if (!categoryInfo) {
     return {
       title: 'Danh mục không tồn tại - Anh Tuấn',
       description: 'Không tìm thấy danh mục sản phẩm.',
     };
   }
 
-  const description = CATEGORY_DESCRIPTIONS[category as keyof typeof CATEGORY_DESCRIPTIONS] || `Danh sách các sản phẩm thuộc danh mục ${categoryName} tại Vật liệu xây dựng Anh Tuấn.`;
+  const description =
+    categoryInfo.description ||
+    `Danh sách các sản phẩm thuộc danh mục ${categoryInfo.name} tại Vật liệu xây dựng Anh Tuấn.`;
 
   return {
-    title: `${categoryName} | Vật liệu xây dựng Anh Tuấn`,
+    title: `${categoryInfo.name} | Vật liệu xây dựng Anh Tuấn`,
     description,
     openGraph: {
-      title: `${categoryName} - Công ty TNHH Anh Tuấn`,
+      title: `${categoryInfo.name} - Công ty TNHH Anh Tuấn`,
       description,
     },
   };
@@ -33,19 +36,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { category } = await params;
-  const categoryName = CATEGORY_MAP[category as keyof typeof CATEGORY_MAP];
+  const categoryInfo = await getCategoryForPage(category);
 
-  if (!categoryName) {
+  if (!categoryInfo) {
     notFound();
   }
 
-  const products = getProductsByCategorySlug(category);
-  const description = CATEGORY_DESCRIPTIONS[category as keyof typeof CATEGORY_DESCRIPTIONS] || '';
+  const products = await getProductsForPage(category);
 
   return (
     <ProductCategoryPage
-      title={categoryName.toUpperCase()}
-      description={description}
+      title={categoryInfo.name.toUpperCase()}
+      description={categoryInfo.description}
       products={products}
     />
   );

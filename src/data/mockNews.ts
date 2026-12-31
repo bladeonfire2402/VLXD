@@ -124,7 +124,7 @@ export const mockNews: NewsArticle[] = [
     id: 'news-003',
     title: 'Xi măng Insee ra mắt dòng sản phẩm mới thân thiện môi trường',
     slug: 'xi-mang-insee-ra-mat-dong-san-pham-moi-than-thien-moi-truong',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=80&w=800',
+    thumbnailUrl: '/images/projects/toan-canh-tram-tron.jpg',
     summary: 'Với công nghệ sản xuất tiên tiến, dòng xi măng mới của Insee giúp giảm thiểu đáng kể lượng khí thải CO2.',
     author: {
       id: 'author-1',
@@ -348,7 +348,7 @@ export const mockNews: NewsArticle[] = [
     id: 'news-007',
     title: 'Bảng báo giá cát đá xây dựng cập nhật mới nhất',
     slug: 'bang-bao-gia-cat-da-xay-dung-cap-nhat-moi-nhat',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?auto=format&fit=crop&q=80&w=800',
+    thumbnailUrl: '/images/projects/bai-da-xay-dung.jpg',
     summary: 'Thông tin chi tiết về giá các loại cát, đá xây dựng trên thị trường hiện nay. Bảng giá được cập nhật liên tục từ các vựa vật liệu uy tín.',
     author: {
       id: 'author-1',

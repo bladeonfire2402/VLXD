@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import NewsCard from '@/components/shared/ui/NewsCard';
 import Pagination from '@/components/shared/ui/Pagination';
 import { mockNews } from '@/data/mockNews';
+import { fetchNews } from '@/services/api';
 import {
   NewsListContainer,
   HeroSection,
@@ -47,14 +49,26 @@ const NewsListScreen: React.FC = () => {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
 
-  // 1. Featured Article
-  const featuredArticle = mockNews.find(n => n.isFeatured) || mockNews[0];
+  const { data: newsList = mockNews } = useQuery({
+    queryKey: ['news', 'all'],
+    queryFn: () => fetchNews({ sort: 'latest' }),
+    initialData: mockNews,
+  });
 
-  // 2. Trending Articles (Mock top 3 based on views if available, or just first 3)
-  const trendingArticles = mockNews.slice(1, 4);
+  if (newsList.length === 0) {
+    return null;
+  }
+
+  // 1. Featured Article
+  const featuredArticle = newsList.find(n => n.isFeatured) || newsList[0];
+
+  // 2. Trending Articles
+  const trendingArticles = [...newsList]
+    .sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0))
+    .slice(0, 3);
 
   // 3. Grid Articles (Pagination applied to the rest)
-  const regularArticles = mockNews.filter(n => n.id !== featuredArticle.id);
+  const regularArticles = newsList.filter(n => n.id !== featuredArticle.id);
   const totalPages = Math.ceil(regularArticles.length / ITEMS_PER_PAGE);
   const currentGridArticles = regularArticles.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
